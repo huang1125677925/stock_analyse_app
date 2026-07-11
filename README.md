@@ -50,6 +50,39 @@ Django 服务。
 - `compileSdk` / `targetSdk` 35，`minSdk` 24
 - androidx：appcompat、swiperefreshlayout、core-splashscreen、webkit、material
 
+## 发布签名
+
+未配置签名时，`assembleProdRelease` 会**回退用 debug 密钥签名**，产物可直接安装测试
+（不会是未签名包）。要产出可正式分发的 Release 包：
+
+**本地：**
+
+```bash
+# 1) 生成签名 keystore（需 JDK，keytool 随 JDK 提供）
+keytool -genkeypair -v -keystore stock-release.jks \
+  -alias stock -keyalg RSA -keysize 2048 -validity 10000
+# 或用 Android Studio：Build > Generate Signed Bundle / APK
+
+# 2) 复制模板并填入真实值（keystore.properties 已被 gitignore）
+cp keystore.properties.example keystore.properties
+
+# 3) 构建
+./gradlew assembleProdRelease
+```
+
+`.jks` 与 `keystore.properties` 均不入库，请务必自行备份 keystore——丢失后将无法为同一应用发布更新。
+
+**GitHub Actions：** 在仓库 Settings > Secrets 配置以下四个密钥，CI 会自动用它们签名：
+
+| Secret | 说明 |
+| --- | --- |
+| `KEYSTORE_BASE64` | keystore 文件的 base64：`base64 -i stock-release.jks \| pbcopy` |
+| `KEYSTORE_PASSWORD` | keystore 密码 |
+| `KEY_ALIAS` | 密钥别名（如 `stock`） |
+| `KEY_PASSWORD` | 密钥密码 |
+
+未配置这些 Secret 时，CI 仍会成功，Release 包使用 debug 签名。
+
 ## 说明
 
 - 默认使用生产 HTTPS 后端；`network_security_config.xml` 仅对本地 `10.0.2.2` / `localhost`

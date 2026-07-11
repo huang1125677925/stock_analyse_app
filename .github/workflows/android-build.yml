@@ -37,7 +37,27 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
+      # If a release keystore secret is configured, decode it. When it's absent
+      # the release build falls back to debug signing (see app/build.gradle.kts),
+      # so the workflow still succeeds on forks / repos without the secret set.
+      - name: Decode release keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            echo "path=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "No KEYSTORE_BASE64 secret set — release will use debug signing."
+          fi
+
       - name: Build debug + release APKs
+        env:
+          KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleProdDebug assembleProdRelease --stacktrace
 
       - name: Upload debug APK
@@ -47,10 +67,10 @@ jobs:
           path: app/build/outputs/apk/prod/debug/*.apk
           if-no-files-found: error
 
-      - name: Upload release (unsigned) APK
+      - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: stock-analyse-prod-release-unsigned
+          name: stock-analyse-prod-release
           path: app/build/outputs/apk/prod/release/*.apk
           if-no-files-found: error
 

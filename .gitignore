@@ -13,6 +13,7 @@ captures/
 
 # Local configuration (machine-specific SDK path, keystores, secrets)
 local.properties
+keystore.properties
 *.keystore
 *.jks
 
