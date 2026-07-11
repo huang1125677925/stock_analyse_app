@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Element Plus default primary blue, matching the web frontend. -->
+    <color name="brand_primary">#409EFF</color>
+    <color name="brand_primary_dark">#337ECC</color>
+    <color name="window_background">#F5F7FA</color>
+    <color name="text_secondary">#909399</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

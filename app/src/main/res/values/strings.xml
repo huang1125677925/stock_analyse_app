@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">股票分析系统</string>
+    <string name="error_load_failed">页面加载失败，请检查网络后重试</string>
+    <string name="action_retry">重试</string>
+</resources>

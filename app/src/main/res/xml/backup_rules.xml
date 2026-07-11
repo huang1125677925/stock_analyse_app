@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- WebView cookies/localStorage are re-established on login; nothing to back up. -->
+</full-backup-content>
